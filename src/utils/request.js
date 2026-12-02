@@ -25,13 +25,9 @@ axios.interceptors.request.use(
     if (request.noCookie) {
       request.params.noCookie = true;
     }
-    // 附加 realIP（登录/验证码相关请求不添加realIP，避免被网易云反爬检测拦截）
-    const isAuthUrl =
-      request.url &&
-      (request.url.includes("/login/") ||
-        request.url.includes("/captcha/") ||
-        request.url.includes("/login/cellphone"));
-    if (!checkPlatform.electron() && !isAuthUrl) {
+    // 附加 realIP（Vercel 部署的 API 若登录/验证码请求不带 realIP，会从 Vercel 机房 IP 发出，
+    // 被网易风控拦截返回 10003「当前登录存在安全风险」，故所有请求统一带上，保持流程 IP 一致）
+    if (!checkPlatform.electron()) {
       request.params.realIP = "116.25.146.177";
     }
     // 附加代理（安全解析配置）
